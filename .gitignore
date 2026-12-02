@@ -1,0 +1,13 @@
+# pesos y resultados: los modelos se bajan con scripts/bajar_cuantizado.sh
+models/
+runs/
+outputs/
+proyectos/
+bench/
+vendor/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+ref/comfy/
+CEREBRO.md

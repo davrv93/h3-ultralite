@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H3 UltraLite</title>
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--ink:#1d1c1a;--mute:#6b6862;--line:#e3e0da;--acc:#2f5bd3;--acc-ink:#fff;--ok:#1f8a4c;--warn:#b7791f;--bad:#c53030;--bar:#e9e6e0;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#141412;--panel:#1d1c1a;--ink:#eceae5;--mute:#9d9a93;--line:#2e2d2a;--acc:#7c9cff;--acc-ink:#0f1222;--bar:#2a2926}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif}
+header{display:flex;align-items:baseline;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;letter-spacing:.2px}header span{color:var(--mute);font-size:13px}
+#ready{margin-left:auto;font-size:13px}
+main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:20px;padding:20px 24px;max-width:1400px;margin:auto}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:16px}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}
+.primary{background:var(--acc);color:var(--acc-ink);width:100%;margin-top:16px;font-weight:600}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+.stack{display:grid;gap:20px;align-content:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}@media (max-width:1200px){.grid3{grid-template-columns:1fr}}
+.meter{margin:8px 0}.meter .lbl{display:flex;justify-content:space-between;font-size:13px}
+.meter .b{height:8px;background:var(--bar);border-radius:5px;overflow:hidden;margin-top:4px}.meter .b i{display:block;height:100%;background:var(--acc)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px}.kv b{font-weight:500;font-family:var(--mono);text-align:right}
+video{width:100%;max-height:60vh;background:#000;border-radius:8px}
+.phase{font-family:var(--mono);font-size:13px}
+.steps{display:flex;gap:3px;margin:8px 0}.steps i{flex:1;height:6px;border-radius:3px;background:var(--bar)}.steps i.on{background:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>H3 UltraLite</h1><span>MiniMax H3 local · MLX + Metal · video y audio</span><div id="ready" class="phase">…</div></header>
+<main>
+  <div class="stack">
+    <section>
+      <h2>Generar</h2>
+      <label for="prompt">Prompt de video</label>
+      <textarea id="prompt">A red fox walks through fresh snow in a pine forest. Medium tracking shot, natural winter light, soft footsteps and wind.</textarea>
+      <label for="img">Imagen inicial (opcional)</label>
+      <input id="img" type="file" accept="image/*" disabled>
+      <div class="hint" id="imghint">Necesita los componentes I2V (+1,1 GiB): encoder del VAE y torre de visión del 4B. No instalados.</div>
+      <div class="row">
+        <div><label for="res">Resolución</label>
+          <select id="res"><option value="256x256" selected>256 × 256</option><option value="384x384">384 × 384</option><option value="512x288">512 × 288</option><option value="288x512">288 × 512 (vertical)</option><option value="512x512">512 × 512</option><option value="640x384">640 × 384</option><option value="768x448">768 × 448</option></select></div>
+        <div><label for="dur">Duración</label>
+          <select id="dur"><option value="0.92" selected>0,92 s (22 cuadros)</option><option value="1.63">1,63 s (39)</option><option value="2.33">2,33 s (56)</option><option value="3.04">3,04 s (73)</option><option value="5.17">5,17 s (124)</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="steps">Pasos</label><select id="steps"><option>4</option><option>6</option><option selected>8</option></select></div>
+        <div><label for="seed">Semilla</label><input id="seed" type="number" value="42"></div>
+      </div>
+      <div class="row">
+        <div><label for="mode">Pesos del DiT</label>
+          <select id="mode"><option value="raw" selected>Residentes cuantizados (8,1 GiB RAM)</option><option value="stream">Streaming desde SSD (mín. RAM)</option><option value="q4">MLX 4-bit residente</option></select></div>
+        <div><label for="shift">Shift video / audio</label><input id="shift" value="12 / 3"></div>
+      </div>
+      <button class="primary" id="go">Generar</button>
+      <button class="ghost" id="cancel" style="width:100%;margin-top:8px">Cancelar</button>
+      <div class="hint" id="msg"></div>
+    </section>
+    <section>
+      <h2>Progreso</h2>
+      <div class="phase" id="phase">idle</div>
+      <div class="steps" id="stepbar"></div>
+      <div class="kv" id="stepkv"></div>
+    </section>
+  </div>
+  <div class="stack">
+    <section>
+      <h2>Vista previa</h2>
+      <video id="vid" controls playsinline></video>
+      <div class="kv" id="report" style="margin-top:10px"></div>
+    </section>
+    <div class="grid3">
+      <section><h2>Memoria</h2><div id="mem"></div></section>
+      <section><h2>Almacenamiento</h2><div id="sto"></div></section>
+      <section><h2>Streaming y red</h2><div id="net"></div></section>
+    </div>
+    <section><h2>Historial</h2><table id="hist"><thead><tr><th>Trabajo</th><th>Estado</th><th>Prompt</th><th>Salida</th></tr></thead><tbody></tbody></table></section>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s);const G=2**30;
+const gib=b=>(b/G).toFixed(2)+' GiB';
+function meter(label,val,max,txt){const p=max?Math.min(100,100*val/max):0;return `<div class="meter"><div class="lbl"><span>${label}</span><span>${txt||gib(val)}</span></div><div class="b"><i style="width:${p}%"></i></div></div>`}
+let job=null,lastOut=null;
+async function poll(){
+  try{
+    const s=await (await fetch('/api/status')).json();
+    $('#ready').innerHTML=s.ready?'<span class="ok">● modelo listo</span>':'<span class="warn">● faltan componentes</span>';
+    $('#go').disabled=!s.ready||!!s.job;
+    const m=s.memory;
+    $('#mem').innerHTML=meter('Sistema usado',m.used,m.total,gib(m.used)+' / '+gib(m.total))+meter('MLX activo',m.mlx_active,m.gpu_limit,gib(m.mlx_active)+' / '+gib(m.gpu_limit))+meter('MLX pico',m.mlx_peak,m.gpu_limit)+`<div class="kv"><span>RSS proceso</span><b>${gib(m.process_rss)}</b><span>Swap</span><b>${gib(m.swap_used)}</b><span>Caché MLX</span><b>${gib(m.mlx_cache)}</b></div>`;
+    const st=s.storage;let rows='';
+    for(const [k,c] of Object.entries(st.components))rows+=`<span>${k}</span><b class="${c.present?'':'warn'}">${c.present?gib(c.bytes):'falta'}</b>`;
+    $('#sto').innerHTML=meter('Modelos',st.models_total,15*G,gib(st.models_total)+' (meta < 15)')+`<div class="kv">${rows}<span>staging</span><b>${gib(st.staging)}</b><span>caché bloques</span><b>${gib(st.blockcache)}</b><span>caché prompts</span><b>${gib(st.cond_cache)}</b><span>salidas</span><b>${gib(st.outputs)}</b><span>disco libre</span><b>${gib(st.disk_free)}</b></div>`;
+    const t=s.streaming.traffic,f=s.streaming.fetch||{};let fr='';
+    for(const [k,v] of Object.entries(f)){if(k[0]==='_')continue;fr+=meter(k+' · '+v.status,v.bytes||0,v.total||1,v.total?((100*(v.bytes||0)/v.total).toFixed(1)+'%'):v.status)}
+    const ft=f._traffic||{};
+    $('#net').innerHTML=`<div class="kv"><span>Tráfico (servidor)</span><b>${gib(t.bytes)}</b><span>Tráfico (descarga)</span><b>${gib(ft.bytes||0)}</b><span>Velocidad media</span><b>${(ft.avg_mb_s||0).toFixed(2)} MB/s</b></div>`+fr;
+    const p=s.progress||{};
+    $('#phase').textContent=(p.phase||'idle')+(p.error?' — '+p.error:'');
+    let bar='';const n=p.steps||0;for(let i=0;i<n;i++)bar+=`<i class="${i<(p.step||0)?'on':''}"></i>`;$('#stepbar').innerHTML=bar;
+    $('#stepkv').innerHTML=p.step_s?`<span>Paso ${p.step}/${p.steps}</span><b>${p.step_s.toFixed(1)} s</b>`:'';
+    if(s.job)job=s.job;
+    if(job){const j=await (await fetch('/api/jobs/'+job)).json();if(j.report)showReport(j.report);if(j.status==='done'||j.status==='error')job=null}
+    hist();
+  }catch(e){$('#ready').textContent='servidor no responde'}
+}
+function showReport(r){
+  if(r.output&&r.output!==lastOut){lastOut=r.output;$('#vid').src='/outputs/'+r.output.split('/').pop()+'?t='+Date.now()}
+  const ph=r.phases||{},pm=r.peak_memory_gib||{},ss=r.step_seconds||[];
+  const avg=ss.length?ss.reduce((a,b)=>a+b,0)/ss.length:0;
+  $('#report').innerHTML=r.error?`<span class="bad">Error</span><b class="bad">${r.error}</b>`:
+   `<span>Cuadros · latente</span><b>${r.frames} · ${r.latent.join('×')}</b><span>Tokens de secuencia</span><b>${r.seq_len}</b><span>Texto</span><b>${(ph.text_s||0).toFixed(1)} s</b><span>Carga DiT</span><b>${(ph.dit_load_s||0).toFixed(1)} s</b><span>Tiempo por paso</span><b>${avg.toFixed(1)} s</b><span>Denoise</span><b>${(ph.denoise_s||0).toFixed(1)} s</b><span>VAE video / audio</span><b>${(ph.decode_video_s||0).toFixed(1)} / ${(ph.decode_audio_s||0).toFixed(1)} s</b><span>Total</span><b>${(ph.total_s||0).toFixed(1)} s</b><span>Pico MLX (DiT / VAE)</span><b>${(pm.dit||0).toFixed(2)} / ${(pm.video_vae||0).toFixed(2)} GiB</b><span>DiT residente</span><b>${(r.dit_resident_gib||0).toFixed(2)} GiB</b><span>Leído del SSD</span><b>${(r.dit_bytes_streamed_gib||0).toFixed(2)} GiB</b><span>Red</span><b>${gib(r.network_bytes||0)}</b>${r.output?`<span>MP4</span><b><a href="/outputs/${r.output.split('/').pop()}" download>descargar</a></b>`:''}`;
+}
+async function hist(){const j=await (await fetch('/api/jobs')).json();$('#hist tbody').innerHTML=Object.values(j).reverse().map(x=>`<tr><td>${x.id}</td><td class="${x.status==='done'?'ok':x.status==='error'?'bad':''}">${x.status}</td><td>${(x.request.prompt||'').slice(0,60)}</td><td>${x.output?`<a href="/outputs/${x.output.split('/').pop()}" target="_blank">mp4</a>`:''}</td></tr>`).join('')}
+$('#go').onclick=async()=>{
+  const [w,h]=$('#res').value.split('x').map(Number);const [sv,sa]=$('#shift').value.split('/').map(x=>parseFloat(x));
+  const body={prompt:$('#prompt').value,width:w,height:h,seconds:parseFloat($('#dur').value),steps:+$('#steps').value,seed:+$('#seed').value,dit_mode:$('#mode').value,shift_video:sv||12,shift_audio:sa||3};
+  const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+  if(r.ok){job=j.id;$('#msg').textContent='Trabajo '+j.id+' en marcha.'}else $('#msg').textContent=j.error||'error';
+};
+$('#cancel').onclick=()=>fetch('/api/cancel',{method:'POST'});
+poll();setInterval(poll,1500);
+</script>
+</body>
+</html>
